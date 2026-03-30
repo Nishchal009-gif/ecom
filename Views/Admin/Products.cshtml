@@ -1,0 +1,77 @@
+@model List<Product>
+@{ ViewData["Title"] = "Manage Products"; }
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-box-seam me-2"></i>All Products</h1>
+        <p class="mb-0 mt-1" style="opacity:.8;">@Model.Count total products</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="bg-white rounded-agro shadow-sm" style="border:1px solid var(--border);overflow:hidden;">
+        <div class="table-responsive">
+            <table class="table agro-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Farmer</th>
+                        <th>Category</th>
+                        <th>Price/kg</th>
+                        <th>Stock</th>
+                        <th>Production Date</th>
+                        <th>Age</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr class="@(p.IsExpired ? "table-danger" : p.IsNearExpiry ? "table-warning" : "")">
+                            <td class="fw-500">
+                                @if (!string.IsNullOrEmpty(p.ImagePath))
+                                {
+                                    <img src="@p.ImagePath" style="width:36px;height:36px;object-fit:cover;border-radius:6px;margin-right:8px;" />
+                                }
+                                @p.Name
+                            </td>
+                            <td class="small">@p.Farmer.FullName</td>
+                            <td><span class="badge-category">@p.Category</span></td>
+                            <td>NPR @p.EffectivePrice.ToString("N0")</td>
+                            <td>@p.StockKg kg</td>
+                            <td class="small">@p.DateOfProduction.ToString("MMM dd, yyyy")</td>
+                            <td class="small @(p.IsExpired ? "text-danger fw-bold" : p.IsNearExpiry ? "text-warning fw-bold" : "text-muted")">
+                                @Math.Round(p.AgeInDays, 1)d
+                            </td>
+                            <td>
+                                @if (p.IsExpired)
+                                {
+                                    <span class="badge bg-danger">Expired</span>
+                                }
+                                else if (p.IsNearExpiry)
+                                {
+                                    <span class="badge" style="background:var(--amber);">Near Expiry</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Fresh</span>
+                                }
+                            </td>
+                            <td>
+                                <form asp-controller="Admin" asp-action="DeleteProduct" asp-route-id="@p.Id"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete @p.Name permanently?')">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

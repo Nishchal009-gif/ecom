@@ -1,0 +1,88 @@
+@model List<Product>
+@{ ViewData["Title"] = "My Products"; }
+
+<div class="page-header">
+    <div class="container d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-box-seam me-2"></i>My Products</h1>
+        <a asp-controller="Farmer" asp-action="Create" class="btn" style="background:#fff;color:var(--green-dark);font-weight:600;border-radius:10px;padding:10px 22px;">
+            <i class="bi bi-plus-circle me-2"></i>Add Product
+        </a>
+    </div>
+</div>
+
+<div class="container pb-5">
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <div style="font-size:4rem;">🌱</div>
+            <h5 class="mt-3">No products yet</h5>
+            <p class="text-muted">Start by adding your first product to AgroMart.</p>
+            <a asp-controller="Farmer" asp-action="Create" class="btn btn-primary-green">Add First Product</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var p in Model)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <div class="product-card">
+                        <div class="product-img-wrap">
+                            @if (p.IsExpired)
+                            {
+                                <span class="freshness-tag tag-expired">❌ Expired</span>
+                            }
+                            else if (p.IsNearExpiry)
+                            {
+                                <span class="freshness-tag tag-nearexpiry">⚡ Near Expiry</span>
+                                <span class="discount-badge">-30%</span>
+                            }
+                            else
+                            {
+                                <span class="freshness-tag tag-fresh">✅ Fresh</span>
+                            }
+                            @if (!string.IsNullOrEmpty(p.ImagePath))
+                            {
+                                <img src="@p.ImagePath" alt="@p.Name" />
+                            }
+                            else
+                            {
+                                <div class="product-img-placeholder">@(p.Category == ProductCategory.Fruits ? "🍎" : p.Category == ProductCategory.Vegetables ? "🥦" : "🥛")</div>
+                            }
+                        </div>
+                        <div class="product-body">
+                            <span class="badge-category mb-2">@p.Category</span>
+                            <h6 class="product-name">@p.Name</h6>
+                            <p class="product-harvest"><i class="bi bi-geo-alt"></i> @(p.PlaceOfHarvest ?? "—")</p>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <div>
+                                    <div class="product-price mb-0">NPR @p.EffectivePrice.ToString("N0")/kg</div>
+                                    @if (p.IsNearExpiry)
+                                    {
+                                        <small class="text-muted text-decoration-line-through">@p.PricePerKg.ToString("N0")</small>
+                                    }
+                                </div>
+                                <div class="text-muted small">Stock: @p.StockKg kg</div>
+                            </div>
+                            <small class="text-muted">Produced: @p.DateOfProduction.ToString("MMM dd, yyyy")</small>
+                        </div>
+                        <div class="product-footer d-flex gap-2">
+                            <a asp-controller="Farmer" asp-action="Edit" asp-route-id="@p.Id"
+                               class="btn btn-outline-secondary btn-sm flex-fill">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </a>
+                            <form asp-controller="Farmer" asp-action="Delete" asp-route-id="@p.Id"
+                                  method="post" class="flex-fill"
+                                  onsubmit="return confirm('Delete @p.Name?')">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-outline-danger btn-sm w-100">
+                                    <i class="bi bi-trash me-1"></i>Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

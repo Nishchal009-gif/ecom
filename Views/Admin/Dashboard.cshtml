@@ -1,0 +1,128 @@
+@model AdminDashboardViewModel
+@{ ViewData["Title"] = "Admin Dashboard"; }
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</h1>
+        <p class="mb-0 mt-1" style="opacity:.8;">System overview</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- Main Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-number stat-green">@Model.TotalUsers</div>
+                <div class="stat-label">👥 Total Users</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-number" style="color:#2d7a4f;">@Model.TotalFarmers</div>
+                <div class="stat-label">🌾 Farmers</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-number stat-amber">@Model.TotalCustomers</div>
+                <div class="stat-label">🛒 Customers</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-number stat-green">@Model.TotalOrders</div>
+                <div class="stat-label">📦 Total Orders</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-number stat-green">@Model.TotalProducts</div>
+                <div class="stat-label">🌱 Total Products</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-number" style="color:#2d7a4f;">@Model.ActiveProducts</div>
+                <div class="stat-label">✅ Active Products</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-number stat-red">@Model.ExpiredProducts</div>
+                <div class="stat-label">❌ Expired Products</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-number stat-green" style="font-size:1.8rem;">NPR @Model.TotalRevenue.ToString("N0")</div>
+                <div class="stat-label">💰 Total Revenue</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Users -->
+        <div class="col-lg-6">
+            <div class="bg-white rounded-agro p-4 shadow-sm h-100" style="border:1px solid var(--border);">
+                <div class="d-flex justify-content-between mb-3">
+                    <h6 class="fw-bold" style="color:var(--green-dark);">Recent Users</h6>
+                    <a asp-controller="Admin" asp-action="Users" class="small text-green">View All →</a>
+                </div>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Role</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in Model.RecentUsers)
+                        {
+                            <tr>
+                                <td>@u.FullName</td>
+                                <td>
+                                    <span class="badge" style="background:var(--green-pale);color:var(--green-dark);">@u.Role</span>
+                                </td>
+                                <td class="small text-muted">@u.CreatedAt.ToString("MMM dd")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Expired Products Monitor -->
+        <div class="col-lg-6">
+            <div class="bg-white rounded-agro p-4 shadow-sm h-100" style="border:1px solid var(--border);">
+                <div class="d-flex justify-content-between mb-3">
+                    <h6 class="fw-bold" style="color:var(--red-expire);">⚠️ Expired Products</h6>
+                    <a asp-controller="Admin" asp-action="Products" class="small text-green">Manage →</a>
+                </div>
+                @if (!Model.ExpiredProductsList.Any())
+                {
+                    <p class="text-muted text-center py-3">No expired products 🎉</p>
+                }
+                else
+                {
+                    <table class="table table-sm">
+                        <thead>
+                            <tr><th>Product</th><th>Category</th><th>Age</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in Model.ExpiredProductsList)
+                            {
+                                <tr>
+                                    <td>@p.Name</td>
+                                    <td><span class="badge-category">@p.Category</span></td>
+                                    <td class="text-danger small">@Math.Round(p.AgeInDays, 1) days</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,114 @@
+@model Product
+@{ ViewData["Title"] = Model.Name; }
+
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Customer" asp-action="Index">Shop</a></li>
+            <li class="breadcrumb-item active">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <!-- Product Image -->
+        <div class="col-md-5">
+            <div class="rounded-agro overflow-hidden" style="height:380px;background:var(--green-pale);position:relative;">
+                <span class="freshness-tag @(Model.IsNearExpiry ? "tag-nearexpiry" : "tag-fresh")" style="top:16px;left:16px;">
+                    @(Model.IsNearExpiry ? "⚡ Near Expiry" : "✅ Fresh")
+                </span>
+                @if (Model.IsNearExpiry) { <span class="discount-badge" style="top:16px;right:16px;">-30% OFF</span> }
+                @if (!string.IsNullOrEmpty(Model.ImagePath))
+                {
+                    <img src="@Model.ImagePath" alt="@Model.Name"
+                         style="width:100%;height:100%;object-fit:cover;" />
+                }
+                else
+                {
+                    <div class="d-flex align-items-center justify-content-center h-100" style="font-size:8rem;">
+                        @(Model.Category == ProductCategory.Fruits ? "🍎" : Model.Category == ProductCategory.Vegetables ? "🥦" : "🥛")
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="col-md-7">
+            <span class="badge-category mb-3">@Model.Category</span>
+            <h1 class="section-title mb-2">@Model.Name</h1>
+
+            @if (Model.IsNearExpiry)
+            {
+                <div class="alert py-2" style="background:var(--amber-pale);border-color:var(--amber);color:#856404;">
+                    <i class="bi bi-clock-history me-2"></i>This product is near expiry – get it at <b>30% discount</b>!
+                </div>
+            }
+
+            <div class="d-flex align-items-baseline gap-3 mb-3">
+                <span style="font-size:2rem;font-weight:700;color:var(--green-dark);">
+                    NPR @Model.EffectivePrice.ToString("N0")<small style="font-size:1rem;font-weight:400;">/kg</small>
+                </span>
+                @if (Model.IsNearExpiry)
+                {
+                    <span class="text-muted text-decoration-line-through" style="font-size:1.2rem;">
+                        NPR @Model.PricePerKg.ToString("N0")
+                    </span>
+                }
+            </div>
+
+            <table class="table table-borderless table-sm mb-4" style="max-width:400px;">
+                <tr>
+                    <td class="text-muted fw-500" style="width:140px;"><i class="bi bi-geo-alt me-2"></i>Harvest Location</td>
+                    <td>@(Model.PlaceOfHarvest ?? "Nepal")</td>
+                </tr>
+                <tr>
+                    <td class="text-muted fw-500"><i class="bi bi-calendar me-2"></i>Production Date</td>
+                    <td>@Model.DateOfProduction.ToString("MMMM dd, yyyy")</td>
+                </tr>
+                <tr>
+                    <td class="text-muted fw-500"><i class="bi bi-person me-2"></i>Farmer</td>
+                    <td>@Model.Farmer.FullName</td>
+                </tr>
+                <tr>
+                    <td class="text-muted fw-500"><i class="bi bi-box me-2"></i>Available Stock</td>
+                    <td>@Model.StockKg kg</td>
+                </tr>
+                <tr>
+                    <td class="text-muted fw-500"><i class="bi bi-clock me-2"></i>Freshness</td>
+                    <td><span class="@(Model.IsNearExpiry ? "tag-nearexpiry" : "tag-fresh") freshness-tag" style="position:static;display:inline-block;">@Model.FreshnessTag</span></td>
+                </tr>
+            </table>
+
+            @if (!string.IsNullOrEmpty(Model.Description))
+            {
+                <p class="text-muted mb-4">@Model.Description</p>
+            }
+
+            @if (Context.Session.GetString("UserRole") == "Customer")
+            {
+                <form asp-controller="Customer" asp-action="AddToCart" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <label class="fw-500">Quantity (kg):</label>
+                        <div class="qty-stepper d-flex align-items-center gap-2">
+                            <button type="button" class="qty-minus btn btn-sm btn-outline-secondary" style="width:34px;">−</button>
+                            <input type="number" name="qty" value="1" min="0.5" step="0.5"
+                                   class="form-control text-center" style="width:80px;" />
+                            <button type="button" class="qty-plus btn btn-sm btn-outline-secondary" style="width:34px;">+</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary-green px-5">
+                        <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                    </button>
+                </form>
+            }
+            else if (Context.Session.GetString("UserRole") == null)
+            {
+                <a asp-controller="Account" asp-action="Login" class="btn btn-primary-green px-5">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Login to Purchase
+                </a>
+            }
+        </div>
+    </div>
+</div>

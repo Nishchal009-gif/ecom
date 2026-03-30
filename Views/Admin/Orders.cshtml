@@ -1,0 +1,78 @@
+@model List<Order>
+@{ ViewData["Title"] = "Manage Orders"; }
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-bag me-2"></i>All Orders</h1>
+        <p class="mb-0 mt-1" style="opacity:.8;">@Model.Count total orders</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="bg-white rounded-agro shadow-sm" style="border:1px solid var(--border);overflow:hidden;">
+        <div class="table-responsive">
+            <table class="table agro-table mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td class="text-muted small">#@order.Id</td>
+                            <td class="fw-500">@order.Customer.FullName</td>
+                            <td class="small text-muted">@order.OrderDate.ToString("MMM dd, yyyy")</td>
+                            <td class="fw-500">NPR @order.TotalAmount.ToString("N0")</td>
+                            <td>
+                                @if (order.Payment != null)
+                                {
+                                    <span class="badge @(order.Payment.Status == PaymentStatus.Completed ? "bg-success" : "bg-warning text-dark")">
+                                        @order.Payment.Status
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                            </td>
+                            <td>
+                                @{
+                                    var sc = order.Status switch {
+                                        OrderStatus.Pending => "badge-pending",
+                                        OrderStatus.Confirmed => "badge-confirmed",
+                                        OrderStatus.Shipped => "badge-shipped",
+                                        OrderStatus.Delivered => "badge-delivered",
+                                        _ => "badge-cancelled"
+                                    };
+                                }
+                                <span class="badge @sc px-2 py-1">@order.Status</span>
+                            </td>
+                            <td>
+                                <form asp-controller="Admin" asp-action="UpdateOrderStatus"
+                                      method="post" class="d-flex gap-2 align-items-center">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@order.Id" />
+                                    <select name="status" class="form-select form-select-sm" style="width:140px;">
+                                        @foreach (var s in Enum.GetValues<OrderStatus>())
+                                        {
+                                            <option value="@s" @(order.Status == s ? "selected" : "")>@s</option>
+                                        }
+                                    </select>
+                                    <button class="btn btn-sm btn-primary-green">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

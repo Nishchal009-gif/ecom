@@ -1,0 +1,118 @@
+@model FarmerDashboardViewModel
+@{ ViewData["Title"] = "Farmer Dashboard"; }
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-grid-fill me-2"></i>Farmer Dashboard</h1>
+        <p class="mb-0 mt-1" style="opacity:.8;">Welcome back, @Context.Session.GetString("UserName")!</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-number stat-green">@Model.TotalProducts</div>
+                <div class="stat-label">📦 Total Products</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-number" style="color:#2d7a4f;">@Model.ActiveProducts</div>
+                <div class="stat-label">✅ Active Products</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-number stat-amber">@Model.NearExpiryProducts</div>
+                <div class="stat-label">⚡ Near Expiry</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-number stat-red">@Model.ExpiredProducts</div>
+                <div class="stat-label">❌ Expired</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="row g-3 mb-4">
+        <div class="col-auto">
+            <a asp-controller="Farmer" asp-action="Create" class="btn btn-primary-green">
+                <i class="bi bi-plus-circle me-2"></i>Add New Product
+            </a>
+        </div>
+        <div class="col-auto">
+            <a asp-controller="Farmer" asp-action="Products" class="btn btn-outline-green">
+                <i class="bi bi-list-ul me-2"></i>View All Products
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Products -->
+    <div class="bg-white rounded-agro p-4 shadow-sm border-green border">
+        <h5 class="fw-bold mb-3" style="color:var(--green-dark);">Recent Products</h5>
+        @if (!Model.RecentProducts.Any())
+        {
+            <p class="text-muted text-center py-3">No products yet. <a asp-controller="Farmer" asp-action="Create">Add your first product!</a></p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table agro-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price/KG</th>
+                            <th>Stock</th>
+                            <th>Production Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.RecentProducts)
+                        {
+                            <tr>
+                                <td class="fw-500">@p.Name</td>
+                                <td><span class="badge-category">@p.Category</span></td>
+                                <td>NPR @p.EffectivePrice.ToString("N0")</td>
+                                <td>@p.StockKg kg</td>
+                                <td>@p.DateOfProduction.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    @if (p.IsExpired)
+                                    {
+                                        <span class="badge bg-danger">Expired</span>
+                                    }
+                                    else if (p.IsNearExpiry)
+                                    {
+                                        <span class="badge" style="background:var(--amber);">Near Expiry</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Fresh</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-controller="Farmer" asp-action="Edit" asp-route-id="@p.Id"
+                                       class="btn btn-sm btn-outline-secondary me-1">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form asp-controller="Farmer" asp-action="Delete" asp-route-id="@p.Id"
+                                          method="post" class="d-inline"
+                                          onsubmit="return confirm('Delete this product?')">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

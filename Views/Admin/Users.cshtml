@@ -1,0 +1,74 @@
+@model List<User>
+@{ ViewData["Title"] = "Manage Users"; }
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-people me-2"></i>Manage Users</h1>
+        <p class="mb-0 mt-1" style="opacity:.8;">@Model.Count total users</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="bg-white rounded-agro shadow-sm" style="border:1px solid var(--border);overflow:hidden;">
+        <div class="table-responsive">
+            <table class="table agro-table mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td class="text-muted small">#@user.Id</td>
+                            <td class="fw-500">@user.FullName</td>
+                            <td class="small">@user.Email</td>
+                            <td>
+                                <span class="badge @(user.Role == UserRole.Admin ? "bg-danger" : user.Role == UserRole.Farmer ? "bg-success" : "bg-info text-dark")">
+                                    @user.Role
+                                </span>
+                            </td>
+                            <td class="small">@(user.Phone ?? "—")</td>
+                            <td>
+                                @if (user.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactive</span>
+                                }
+                            </td>
+                            <td class="small text-muted">@user.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                @if (user.Role != UserRole.Admin)
+                                {
+                                    <form asp-controller="Admin" asp-action="ToggleUser" asp-route-id="@user.Id"
+                                          method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-sm @(user.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                                                onclick="return confirm('@(user.IsActive ? "Deactivate" : "Activate") this user?')">
+                                            @(user.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Protected</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,75 @@
+@model RegisterViewModel
+@{ ViewData["Title"] = "Register"; }
+
+<div class="auth-page">
+    <div class="container">
+        <div class="form-card" style="max-width:560px;">
+            <div class="text-center mb-4">
+                <div class="auth-logo">🌿 AgroMart</div>
+                <h4 class="mt-2 mb-1">Create Account</h4>
+                <p class="text-muted small">Join thousands of farmers and customers</p>
+            </div>
+
+            <form asp-action="Register" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="alert alert-danger small py-2"></div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label">Full Name</label>
+                    <input asp-for="FullName" class="form-control" placeholder="Ram Bahadur Thapa" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label">Email</label>
+                    <input asp-for="Email" class="form-control" placeholder="you@example.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Password" class="form-label">Password</label>
+                        <input asp-for="Password" class="form-control" placeholder="Min 6 characters" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label">Confirm Password</label>
+                        <input asp-for="ConfirmPassword" class="form-control" placeholder="Repeat password" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Register As</label>
+                    <div class="d-flex gap-3">
+                        <div class="form-check flex-fill p-3 border rounded-3" style="cursor:pointer;">
+                            <input class="form-check-input" type="radio" asp-for="Role" value="Customer" id="roleCustomer" checked />
+                            <label class="form-check-label w-100" for="roleCustomer">
+                                🛒 <b>Customer</b><br/><small class="text-muted">Browse & buy fresh produce</small>
+                            </label>
+                        </div>
+                        <div class="form-check flex-fill p-3 border rounded-3" style="cursor:pointer;">
+                            <input class="form-check-input" type="radio" asp-for="Role" value="Farmer" id="roleFarmer" />
+                            <label class="form-check-label w-100" for="roleFarmer">
+                                🌾 <b>Farmer</b><br/><small class="text-muted">List & sell your products</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Phone" class="form-label">Phone (optional)</label>
+                    <input asp-for="Phone" class="form-control" placeholder="+977-98XXXXXXXX" />
+                </div>
+                <div class="mb-4">
+                    <label asp-for="Address" class="form-label">Address (optional)</label>
+                    <input asp-for="Address" class="form-control" placeholder="Kathmandu, Nepal" />
+                </div>
+
+                <button type="submit" class="btn btn-primary-green w-100 mb-3">
+                    <i class="bi bi-person-plus me-2"></i>Create Account
+                </button>
+                <p class="text-center text-muted small mb-0">
+                    Already have an account? <a asp-controller="Account" asp-action="Login" class="text-green fw-500">Sign in</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>

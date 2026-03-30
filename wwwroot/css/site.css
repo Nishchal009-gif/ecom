@@ -1,0 +1,376 @@
+/* ======================================================
+   AgroMart – Organic & Fresh UI Design
+   ====================================================== */
+
+:root {
+    --green-dark: #1a4a2e;
+    --green-mid: #2d7a4f;
+    --green-light: #4caf78;
+    --green-pale: #e8f5ee;
+    --amber: #e8a020;
+    --amber-pale: #fff8e6;
+    --red-expire: #c0392b;
+    --cream: #faf9f6;
+    --text-main: #1c2b1e;
+    --text-muted: #6b7c70;
+    --border: #d4e6da;
+    --shadow: 0 4px 20px rgba(26,74,46,.08);
+    --radius: 14px;
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    font-family: var(--font-body);
+    color: var(--text-main);
+    background: var(--cream);
+    margin: 0;
+}
+
+/* ─── Topbar ─── */
+.topbar {
+    background: var(--green-dark);
+    color: rgba(255,255,255,.75);
+    font-size: .78rem;
+    padding: 5px 0;
+    letter-spacing: .02em;
+}
+
+/* ─── Navbar ─── */
+.main-navbar {
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    box-shadow: 0 2px 12px rgba(26,74,46,.07);
+    padding: 10px 0;
+}
+
+.brand-leaf { font-size: 1.5rem; }
+.brand-text {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    color: var(--green-dark);
+    letter-spacing: -.02em;
+}
+.brand-accent { color: var(--green-mid); }
+
+.nav-link {
+    color: var(--text-main) !important;
+    font-weight: 500;
+    font-size: .92rem;
+    padding: 6px 14px !important;
+    border-radius: 8px;
+    transition: background .18s, color .18s;
+}
+.nav-link:hover { background: var(--green-pale); color: var(--green-dark) !important; }
+
+.btn-cart {
+    background: var(--green-dark);
+    color: #fff !important;
+    border-radius: 30px;
+    padding: 7px 18px;
+    font-weight: 600;
+    font-size: .88rem;
+    transition: background .2s;
+}
+.btn-cart:hover { background: var(--green-mid); }
+
+.btn-user {
+    background: var(--green-pale);
+    color: var(--green-dark);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    font-weight: 500;
+    font-size: .88rem;
+}
+
+/* ─── Hero ─── */
+.hero {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+    color: #fff;
+    padding: 90px 0 80px;
+    position: relative;
+    overflow: hidden;
+}
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero h1 { font-family: var(--font-display); font-size: 3.2rem; line-height: 1.15; }
+.hero .lead { opacity: .85; font-size: 1.1rem; }
+.hero-emoji { font-size: 5rem; animation: float 3s ease-in-out infinite; }
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+/* ─── Product Card ─── */
+.product-card {
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: transform .22s, box-shadow .22s;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 32px rgba(26,74,46,.14);
+}
+.product-img-wrap {
+    height: 200px;
+    overflow: hidden;
+    position: relative;
+    background: var(--green-pale);
+}
+.product-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform .35s;
+}
+.product-card:hover .product-img-wrap img { transform: scale(1.06); }
+.product-img-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+}
+.product-body { padding: 18px; flex: 1; display: flex; flex-direction: column; }
+.product-name { font-weight: 600; font-size: 1.05rem; margin-bottom: 6px; }
+.product-harvest { color: var(--text-muted); font-size: .82rem; }
+.product-price {
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--green-dark); margin: 10px 0 4px;
+}
+.price-original {
+    text-decoration: line-through;
+    color: var(--text-muted);
+    font-size: .9rem; font-weight: 400;
+}
+.product-footer { padding: 12px 18px; border-top: 1px solid var(--border); }
+
+/* ─── Freshness Tags ─── */
+.tag-fresh { background: #e8f5ee; color: #1a7840; border: 1px solid #b2dfca; }
+.tag-nearexpiry { background: #fff3cd; color: #856404; border: 1px solid #ffc107; }
+.tag-expired { background: #fde8e8; color: var(--red-expire); border: 1px solid #f5c6cb; }
+.freshness-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    position: absolute;
+    top: 10px; left: 10px;
+    z-index: 2;
+}
+.discount-badge {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: var(--amber);
+    color: #fff;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+/* ─── Dashboard Cards ─── */
+.stat-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    text-align: center;
+}
+.stat-number {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1;
+}
+.stat-label { color: var(--text-muted); font-size: .88rem; margin-top: 6px; }
+.stat-green { color: var(--green-dark); }
+.stat-amber { color: var(--amber); }
+.stat-red { color: var(--red-expire); }
+
+/* ─── Forms ─── */
+.form-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 36px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    max-width: 500px;
+    margin: 0 auto;
+}
+.form-label { font-weight: 500; font-size: .9rem; }
+.form-control, .form-select {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: .93rem;
+    transition: border .18s, box-shadow .18s;
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--green-mid);
+    box-shadow: 0 0 0 3px rgba(45,122,79,.12);
+    outline: none;
+}
+
+/* ─── Buttons ─── */
+.btn-primary-green {
+    background: var(--green-dark);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 28px;
+    font-weight: 600;
+    transition: background .2s, transform .15s;
+}
+.btn-primary-green:hover { background: var(--green-mid); transform: translateY(-1px); }
+
+.btn-outline-green {
+    border: 2px solid var(--green-dark);
+    color: var(--green-dark);
+    border-radius: 10px;
+    padding: 9px 22px;
+    font-weight: 600;
+    background: transparent;
+    transition: all .2s;
+}
+.btn-outline-green:hover { background: var(--green-dark); color: #fff; }
+
+/* ─── Tables ─── */
+.agro-table { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.agro-table thead { background: var(--green-dark); color: #fff; }
+.agro-table tbody tr { transition: background .15s; }
+.agro-table tbody tr:hover { background: var(--green-pale); }
+
+/* ─── Section Titles ─── */
+.section-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--green-dark);
+    margin-bottom: 6px;
+}
+.section-sub { color: var(--text-muted); margin-bottom: 30px; }
+.title-underline {
+    width: 60px; height: 4px;
+    background: var(--green-light);
+    border-radius: 4px;
+    margin-bottom: 24px;
+}
+
+/* ─── Cart ─── */
+.cart-item-row {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.cart-item-img { width: 70px; height: 70px; border-radius: 10px; object-fit: cover; }
+.cart-summary {
+    background: var(--green-dark);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 28px;
+}
+
+/* ─── Payment ─── */
+.payment-method-card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: border-color .18s, background .18s;
+}
+.payment-method-card.active { border-color: var(--green-mid); background: var(--green-pale); }
+
+/* ─── Badge ─── */
+.badge-category {
+    background: var(--green-pale);
+    color: var(--green-dark);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+/* ─── Filter Sidebar ─── */
+.filter-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    position: sticky;
+    top: 80px;
+}
+.filter-title { font-weight: 700; font-size: .95rem; color: var(--green-dark); margin-bottom: 16px; }
+
+/* ─── Order status ─── */
+.badge-pending { background: #fff3cd; color: #856404; }
+.badge-confirmed { background: #d1ecf1; color: #0c5460; }
+.badge-shipped { background: #cce5ff; color: #004085; }
+.badge-delivered { background: #d4edda; color: #155724; }
+.badge-cancelled { background: #f8d7da; color: #721c24; }
+
+/* ─── Page Header ─── */
+.page-header {
+    background: linear-gradient(90deg, var(--green-dark), var(--green-mid));
+    color: #fff;
+    padding: 40px 0 36px;
+    margin-bottom: 36px;
+}
+.page-header h1 { font-family: var(--font-display); font-size: 2rem; margin: 0; }
+
+/* ─── Main Content ─── */
+.main-content { min-height: calc(100vh - 200px); }
+
+/* ─── Footer ─── */
+.site-footer {
+    background: var(--green-dark);
+    color: rgba(255,255,255,.75);
+    padding: 40px 0 20px;
+}
+.footer-brand { color: #fff; font-family: var(--font-display); font-size: 1.4rem; }
+.footer-link { color: rgba(255,255,255,.6); text-decoration: none; display: block; margin-bottom: 4px; }
+.footer-link:hover { color: #fff; }
+.site-footer h6 { color: rgba(255,255,255,.9); }
+.site-footer hr { border-color: rgba(255,255,255,.1); }
+
+/* ─── Auth pages ─── */
+.auth-page {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, var(--green-pale) 0%, #fff 100%);
+    padding: 40px 0;
+}
+.auth-logo { font-family: var(--font-display); font-size: 2.2rem; color: var(--green-dark); }
+
+/* ─── Utilities ─── */
+.bg-green-pale { background: var(--green-pale); }
+.text-green { color: var(--green-dark) !important; }
+.border-green { border-color: var(--border) !important; }
+.rounded-agro { border-radius: var(--radius); }
+
+/* ─── Responsive ─── */
+@media (max-width: 768px) {
+    .hero h1 { font-size: 2rem; }
+    .hero-emoji { font-size: 3rem; }
+    .form-card { padding: 24px 18px; }
+}

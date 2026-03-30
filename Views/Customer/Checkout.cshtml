@@ -1,0 +1,144 @@
+@model CheckoutViewModel
+@{ ViewData["Title"] = "Checkout"; }
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-credit-card me-2"></i>Secure Checkout</h1>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <form asp-controller="Customer" asp-action="PlaceOrder" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="alert alert-danger small py-2"></div>
+
+        <div class="row g-4">
+            <!-- Left: Shipping + Payment -->
+            <div class="col-lg-7">
+                <!-- Shipping -->
+                <div class="bg-white rounded-agro p-4 mb-4 shadow-sm" style="border:1px solid var(--border);">
+                    <h5 class="fw-bold mb-3" style="color:var(--green-dark);">
+                        <i class="bi bi-truck me-2"></i>Shipping Details
+                    </h5>
+                    <label asp-for="ShippingAddress" class="form-label">Delivery Address *</label>
+                    <textarea asp-for="ShippingAddress" class="form-control" rows="3"
+                              placeholder="Enter your full delivery address..."></textarea>
+                    <span asp-validation-for="ShippingAddress" class="text-danger small"></span>
+                </div>
+
+                <!-- Payment -->
+                <div class="bg-white rounded-agro p-4 shadow-sm" style="border:1px solid var(--border);">
+                    <h5 class="fw-bold mb-3" style="color:var(--green-dark);">
+                        <i class="bi bi-shield-lock me-2"></i>Payment Method
+                    </h5>
+
+                    <input type="hidden" asp-for="PaymentMethod" id="paymentMethodInput" value="EBanking" />
+
+                    <!-- E-Banking Card -->
+                    <div class="payment-method-card active mb-3" onclick="selectMethod('EBanking')">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="font-size:2rem;">🏦</div>
+                            <div>
+                                <b>E-Banking Transfer</b>
+                                <p class="text-muted small mb-0">Simulate online bank payment</p>
+                            </div>
+                            <input type="radio" name="paymentChoice" value="EBanking" checked class="ms-auto" />
+                        </div>
+                    </div>
+
+                    <!-- Cash on Delivery -->
+                    <div class="payment-method-card mb-3" onclick="selectMethod('COD')">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="font-size:2rem;">💵</div>
+                            <div>
+                                <b>Cash on Delivery</b>
+                                <p class="text-muted small mb-0">Pay when your order arrives</p>
+                            </div>
+                            <input type="radio" name="paymentChoice" value="COD" class="ms-auto" />
+                        </div>
+                    </div>
+
+                    <!-- E-Banking Fields -->
+                    <div id="fields-EBanking" class="mt-3 p-3 rounded-3" style="background:var(--green-pale);">
+                        <div class="mb-2 small fw-600" style="color:var(--green-dark);">🏦 AgroMart E-Banking Simulator</div>
+                        <div class="mb-3">
+                            <label asp-for="BankAccount" class="form-label">Bank Account Number *</label>
+                            <input asp-for="BankAccount" class="form-control" placeholder="e.g. 1234567890123"
+                                   value="1234567890123" />
+                            <span asp-validation-for="BankAccount" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="AccountHolderName" class="form-label">Account Holder Name *</label>
+                            <input asp-for="AccountHolderName" class="form-control"
+                                   placeholder="Name on bank account" value="@Context.Session.GetString("UserName")" />
+                        </div>
+                        <div class="mb-2">
+                            <label asp-for="BankPin" class="form-label">Bank PIN / OTP *</label>
+                            <input asp-for="BankPin" class="form-control" type="password"
+                                   placeholder="4-digit PIN (any value except 0000)" maxlength="6" />
+                            <div class="form-text text-warning small">
+                                ⚠️ Simulation: Enter any PIN (not "0000") to simulate success.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="fields-COD" class="mt-3 p-3 rounded-3 d-none" style="background:var(--amber-pale);">
+                        <p class="mb-0 small">
+                            <i class="bi bi-info-circle me-1"></i>
+                            You'll pay in cash when the order is delivered to your door.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Order Summary -->
+            <div class="col-lg-5">
+                <div class="cart-summary">
+                    <h5 class="fw-bold mb-4">Order Summary</h5>
+                    @foreach (var item in Model.CartItems)
+                    {
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span style="opacity:.8;">@item.ProductName<br/>
+                                <small style="opacity:.7;">@item.QuantityKg kg × NPR @item.PricePerKg.ToString("N0")</small>
+                            </span>
+                            <span class="fw-500">NPR @item.SubTotal.ToString("N0")</span>
+                        </div>
+                    }
+                    <hr style="border-color:rgba(255,255,255,.2);" />
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span style="opacity:.8;">Subtotal</span>
+                        <span>NPR @Model.TotalAmount.ToString("N0")</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-3">
+                        <span style="opacity:.8;">Delivery</span>
+                        <span style="color:#7fce9f;">FREE</span>
+                    </div>
+                    <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+                        <span>Total</span>
+                        <span>NPR @Model.TotalAmount.ToString("N0")</span>
+                    </div>
+                    <button type="submit" class="btn w-100"
+                            style="background:#fff;color:var(--green-dark);font-weight:700;border-radius:10px;padding:14px;font-size:1rem;">
+                        <i class="bi bi-lock-fill me-2"></i>Place Order
+                    </button>
+                    <p class="text-center mt-3 small" style="opacity:.65;">
+                        🔒 Your payment is securely processed
+                    </p>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+function selectMethod(method) {
+    document.getElementById('paymentMethodInput').value = method;
+    document.querySelectorAll('.payment-method-card').forEach(c => c.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    document.querySelectorAll('[id^="fields-"]').forEach(f => f.classList.add('d-none'));
+    const target = document.getElementById('fields-' + method);
+    if (target) target.classList.remove('d-none');
+}
+</script>
+}

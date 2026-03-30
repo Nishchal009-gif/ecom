@@ -1,0 +1,171 @@
+@model List<Product>
+@{ ViewData["Title"] = "Home"; }
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <p class="mb-2" style="color:rgba(255,255,255,.7);font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500;">Farm Fresh · Delivered Fast</p>
+                <h1 class="mb-4">Nepal's Freshest<br />Agricultural Market</h1>
+                <p class="lead mb-4">Shop directly from local farmers. Guaranteed freshness with real-time expiry tracking.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a asp-controller="Customer" asp-action="Index" class="btn btn-primary-green" style="background:#fff;color:var(--green-dark);padding:14px 32px;font-size:1.05rem;">
+                        <i class="bi bi-shop me-2"></i>Shop Now
+                    </a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light" style="padding:14px 32px;border-radius:10px;font-size:1.05rem;">
+                        Sell Your Produce
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center d-none d-lg-block">
+                <div class="hero-emoji">🥦🍅🥛🥭</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats bar -->
+<div style="background:var(--green-dark);padding:18px 0;border-bottom:3px solid var(--green-light);">
+    <div class="container">
+        <div class="row text-center text-white">
+            <div class="col-4"><b>🌱 100+</b> <span style="opacity:.7;font-size:.9rem;"> Farmers</span></div>
+            <div class="col-4"><b>🛒 500+</b> <span style="opacity:.7;font-size:.9rem;"> Products</span></div>
+            <div class="col-4"><b>⚡ 2.5 Day</b> <span style="opacity:.7;font-size:.9rem;"> Freshness Guarantee</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Category shortcuts -->
+<section class="py-5" style="background:var(--green-pale);">
+    <div class="container">
+        <h2 class="section-title text-center">Browse by Category</h2>
+        <div class="title-underline mx-auto"></div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <a asp-controller="Customer" asp-action="Index" asp-route-Category="Fruits" class="text-decoration-none">
+                    <div class="text-center p-4" style="background:#fff;border-radius:16px;box-shadow:var(--shadow);transition:transform .2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+                        <div style="font-size:3.5rem;">🍎</div>
+                        <h5 class="mt-3 mb-1" style="color:var(--green-dark);">Fruits</h5>
+                        <p class="text-muted small">Mangoes, Bananas, Apples & more</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a asp-controller="Customer" asp-action="Index" asp-route-Category="Vegetables" class="text-decoration-none">
+                    <div class="text-center p-4" style="background:#fff;border-radius:16px;box-shadow:var(--shadow);transition:transform .2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+                        <div style="font-size:3.5rem;">🥦</div>
+                        <h5 class="mt-3 mb-1" style="color:var(--green-dark);">Vegetables</h5>
+                        <p class="text-muted small">Tomatoes, Spinach, Potatoes & more</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a asp-controller="Customer" asp-action="Index" asp-route-Category="Dairy" class="text-decoration-none">
+                    <div class="text-center p-4" style="background:#fff;border-radius:16px;box-shadow:var(--shadow);transition:transform .2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+                        <div style="font-size:3.5rem;">🥛</div>
+                        <h5 class="mt-3 mb-1" style="color:var(--green-dark);">Dairy</h5>
+                        <p class="text-muted small">Milk, Ghee, Yogurt & more</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="section-title mb-1">Featured Products</h2>
+                <div class="title-underline"></div>
+                <p class="section-sub mb-0">Freshly harvested, ready to order</p>
+            </div>
+            <a asp-controller="Customer" asp-action="Index" class="btn btn-outline-green">View All <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-basket" style="font-size:3rem;"></i>
+                <p class="mt-3">No products available yet. Check back soon!</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var p in Model)
+                {
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="product-card">
+                            <div class="product-img-wrap">
+                                <span class="freshness-tag @(p.IsNearExpiry ? "tag-nearexpiry" : "tag-fresh")">
+                                    @(p.IsNearExpiry ? "⚡ Near Expiry" : "✅ Fresh")
+                                </span>
+                                @if (p.IsNearExpiry)
+                                {
+                                    <span class="discount-badge">-30%</span>
+                                }
+                                @if (!string.IsNullOrEmpty(p.ImagePath))
+                                {
+                                    <img src="@p.ImagePath" alt="@p.Name" />
+                                }
+                                else
+                                {
+                                    <div class="product-img-placeholder">@(p.Category == ProductCategory.Fruits ? "🍎" : p.Category == ProductCategory.Vegetables ? "🥦" : "🥛")</div>
+                                }
+                            </div>
+                            <div class="product-body">
+                                <span class="badge-category mb-2">@p.Category</span>
+                                <h6 class="product-name">@p.Name</h6>
+                                <p class="product-harvest"><i class="bi bi-geo-alt"></i> @(p.PlaceOfHarvest ?? "Nepal")</p>
+                                <div class="product-price">
+                                    NPR @p.EffectivePrice.ToString("N0")/kg
+                                    @if (p.IsNearExpiry)
+                                    {
+                                        <span class="price-original">@p.PricePerKg.ToString("N0")</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="product-footer">
+                                <a asp-controller="Customer" asp-action="ProductDetail" asp-route-id="@p.Id"
+                                   class="btn btn-primary-green w-100">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Why AgroMart -->
+<section class="py-5" style="background:var(--green-dark);color:#fff;">
+    <div class="container">
+        <h2 class="section-title text-center mb-2" style="color:#fff;">Why Choose AgroMart?</h2>
+        <div class="title-underline mx-auto mb-4"></div>
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div style="font-size:2.5rem;">🌾</div>
+                <h6 class="mt-2">Direct from Farmers</h6>
+                <p class="small" style="opacity:.7;">No middlemen. Fair prices for everyone.</p>
+            </div>
+            <div class="col-md-3">
+                <div style="font-size:2.5rem;">⏱️</div>
+                <h6 class="mt-2">Freshness Guarantee</h6>
+                <p class="small" style="opacity:.7;">Products expire after 2.5 days – auto-tracked.</p>
+            </div>
+            <div class="col-md-3">
+                <div style="font-size:2.5rem;">💳</div>
+                <h6 class="mt-2">Secure Payment</h6>
+                <p class="small" style="opacity:.7;">E-banking simulation with instant confirmation.</p>
+            </div>
+            <div class="col-md-3">
+                <div style="font-size:2.5rem;">📦</div>
+                <h6 class="mt-2">Order Tracking</h6>
+                <p class="small" style="opacity:.7;">Real-time order status updates.</p>
+            </div>
+        </div>
+    </div>
+</section>

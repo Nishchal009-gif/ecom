@@ -1,0 +1,101 @@
+@model ProductCreateViewModel
+@{ 
+    var isEdit = Model.ProductId.HasValue;
+    ViewData["Title"] = isEdit ? "Edit Product" : "Add Product"; 
+}
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-@(isEdit ? "pencil-square" : "plus-circle") me-2"></i>@(isEdit ? "Edit Product" : "Add New Product")</h1>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="bg-white rounded-agro p-4 p-md-5 shadow-sm border" style="border-color:var(--border)!important;">
+                <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.ProductId" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label asp-for="Name" class="form-label">Product Name *</label>
+                            <input asp-for="Name" class="form-control" placeholder="e.g. Fresh Tomatoes" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Category" class="form-label">Category *</label>
+                            <select asp-for="Category" class="form-select"
+                                    asp-items="Html.GetEnumSelectList<ProductCategory>()">
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="DateOfProduction" class="form-label">Date of Production *</label>
+                            <input asp-for="DateOfProduction" class="form-control" type="date"
+                                   max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            <span asp-validation-for="DateOfProduction" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="PricePerKg" class="form-label">Price per KG (NPR) *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">NPR</span>
+                                <input asp-for="PricePerKg" class="form-control" type="number" step="0.01" min="0.01" />
+                            </div>
+                            <span asp-validation-for="PricePerKg" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="StockKg" class="form-label">Stock (KG) *</label>
+                            <div class="input-group">
+                                <input asp-for="StockKg" class="form-control" type="number" step="0.5" min="0" />
+                                <span class="input-group-text">kg</span>
+                            </div>
+                            <span asp-validation-for="StockKg" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="PlaceOfHarvest" class="form-label">Place of Harvest</label>
+                            <input asp-for="PlaceOfHarvest" class="form-control" placeholder="e.g. Chitwan, Nepal" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label">Description</label>
+                            <textarea asp-for="Description" class="form-control" rows="3"
+                                      placeholder="Describe your product..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Image" class="form-label">Product Image</label>
+                            @if (!string.IsNullOrEmpty(Model.ExistingImagePath))
+                            {
+                                <div class="mb-2">
+                                    <img src="@Model.ExistingImagePath" id="imgPreview"
+                                         style="width:120px;height:90px;object-fit:cover;border-radius:10px;border:2px solid var(--border);" />
+                                </div>
+                            }
+                            else
+                            {
+                                <img id="imgPreview" class="d-none mb-2"
+                                     style="width:120px;height:90px;object-fit:cover;border-radius:10px;border:2px solid var(--border);" />
+                            }
+                            <input asp-for="Image" class="form-control" type="file" accept="image/*"
+                                   data-preview="imgPreview" />
+                            <div class="form-text">Accepted: JPG, PNG, WEBP. Max 5MB.</div>
+                        </div>
+                    </div>
+
+                    <!-- Expiry notice -->
+                    <div class="alert alert-info mt-4 small" style="background:var(--green-pale);border-color:var(--border);color:var(--green-dark);">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <b>Freshness Logic:</b> Products older than <b>1.5 days</b> are marked "Near Expiry" and priced at <b>30% discount</b>.
+                        Products older than <b>2.5 days</b> are marked "Expired" and hidden from customers.
+                    </div>
+
+                    <div class="d-flex gap-3 mt-4">
+                        <button type="submit" class="btn btn-primary-green px-4">
+                            <i class="bi bi-check-circle me-2"></i>@(isEdit ? "Save Changes" : "Add Product")
+                        </button>
+                        <a asp-controller="Farmer" asp-action="Products" class="btn btn-outline-secondary px-4">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

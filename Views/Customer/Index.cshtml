@@ -1,0 +1,146 @@
+@model ProductFilterViewModel
+@{ ViewData["Title"] = "Shop"; }
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="bi bi-shop me-2"></i>Fresh Market</h1>
+        <p class="mb-0 mt-1" style="opacity:.8;">@Model.Products.Count products available</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <!-- Sidebar Filter -->
+        <div class="col-lg-3">
+            <div class="filter-card">
+                <div class="filter-title"><i class="bi bi-funnel me-2"></i>Filter Products</div>
+                <form asp-controller="Customer" asp-action="Index" method="get">
+                    <div class="mb-3">
+                        <label class="form-label small fw-600">Search</label>
+                        <input type="text" name="Search" value="@Model.Search"
+                               class="form-control form-control-sm" placeholder="Search products..." />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-600">Category</label>
+                        <select name="Category" class="form-select form-select-sm">
+                            <option value="">All Categories</option>
+                            @foreach (var cat in Enum.GetValues<ProductCategory>())
+                            {
+                                <option value="@cat" @(Model.Category == cat ? "selected" : "")>
+                                    @(cat == ProductCategory.Fruits ? "🍎" : cat == ProductCategory.Vegetables ? "🥦" : "🥛") @cat
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-600">Freshness</label>
+                        <select name="Freshness" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            <option value="Fresh" @(Model.Freshness == "Fresh" ? "selected" : "")>✅ Fresh Only</option>
+                            <option value="NearExpiry" @(Model.Freshness == "NearExpiry" ? "selected" : "")>⚡ Near Expiry (Discounted)</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-600">Price Range (NPR/kg)</label>
+                        <div class="d-flex gap-2">
+                            <input type="number" name="MinPrice" value="@Model.MinPrice"
+                                   class="form-control form-control-sm" placeholder="Min" />
+                            <input type="number" name="MaxPrice" value="@Model.MaxPrice"
+                                   class="form-control form-control-sm" placeholder="Max" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-600">Sort By</label>
+                        <select name="SortBy" class="form-select form-select-sm">
+                            <option value="">Latest</option>
+                            <option value="price_asc" @(Model.SortBy == "price_asc" ? "selected" : "")>Price: Low → High</option>
+                            <option value="price_desc" @(Model.SortBy == "price_desc" ? "selected" : "")>Price: High → Low</option>
+                            <option value="newest" @(Model.SortBy == "newest" ? "selected" : "")>Newest Production</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary-green w-100 btn-sm">Apply Filters</button>
+                    <a asp-controller="Customer" asp-action="Index" class="btn btn-outline-secondary w-100 btn-sm mt-2">Clear</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-lg-9">
+            @if (!Model.Products.Any())
+            {
+                <div class="text-center py-5">
+                    <div style="font-size:4rem;">🔍</div>
+                    <h5 class="mt-3">No products found</h5>
+                    <p class="text-muted">Try adjusting your filters.</p>
+                    <a asp-controller="Customer" asp-action="Index" class="btn btn-outline-green">Clear Filters</a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-4">
+                    @foreach (var p in Model.Products)
+                    {
+                        <div class="col-sm-6 col-xl-4">
+                            <div class="product-card">
+                                <div class="product-img-wrap">
+                                    <span class="freshness-tag @(p.IsNearExpiry ? "tag-nearexpiry" : "tag-fresh")">
+                                        @(p.IsNearExpiry ? "⚡ Near Expiry" : "✅ Fresh")
+                                    </span>
+                                    @if (p.IsNearExpiry)
+                                    {
+                                        <span class="discount-badge">-30%</span>
+                                    }
+                                    @if (!string.IsNullOrEmpty(p.ImagePath))
+                                    {
+                                        <img src="@p.ImagePath" alt="@p.Name" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <div class="product-img-placeholder">@(p.Category == ProductCategory.Fruits ? "🍎" : p.Category == ProductCategory.Vegetables ? "🥦" : "🥛")</div>
+                                    }
+                                </div>
+                                <div class="product-body">
+                                    <span class="badge-category mb-2">@p.Category</span>
+                                    <h6 class="product-name">@p.Name</h6>
+                                    <p class="product-harvest"><i class="bi bi-geo-alt"></i> @(p.PlaceOfHarvest ?? "Nepal")</p>
+                                    <p class="text-muted small mb-1"><i class="bi bi-person-fill"></i> @p.Farmer.FullName</p>
+                                    <div class="product-price">
+                                        NPR @p.EffectivePrice.ToString("N0")/kg
+                                        @if (p.IsNearExpiry)
+                                        {
+                                            <span class="price-original">@p.PricePerKg.ToString("N0")</span>
+                                        }
+                                    </div>
+                                    <small class="text-muted">Stock: @p.StockKg kg</small>
+                                </div>
+                                <div class="product-footer">
+                                    <div class="d-flex gap-2">
+                                        <a asp-controller="Customer" asp-action="ProductDetail" asp-route-id="@p.Id"
+                                           class="btn btn-outline-green btn-sm flex-fill">Details</a>
+                                        @if (Context.Session.GetString("UserRole") == "Customer")
+                                        {
+                                            <form asp-controller="Customer" asp-action="AddToCart" method="post" class="flex-fill">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="productId" value="@p.Id" />
+                                                <input type="hidden" name="qty" value="1" />
+                                                <button class="btn btn-primary-green btn-sm w-100">
+                                                    <i class="bi bi-cart-plus"></i> Add
+                                                </button>
+                                            </form>
+                                        }
+                                        else if (Context.Session.GetString("UserRole") == null)
+                                        {
+                                            <a asp-controller="Account" asp-action="Login" class="btn btn-primary-green btn-sm flex-fill">
+                                                Login to Buy
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
